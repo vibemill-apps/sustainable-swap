@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoMatch – Find Your Sustainable Purchase</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌱 EcoMatch</h1>
+            <p>Discover sustainable alternatives that match your values.</p>
+        </header>
+
+        <form action="/recommend" method="post" class="quiz-form">
+            <section class="form-section">
+                <h2>What matters to you?</h2>
+                <div class="checkbox-group">
+                    <label><input type="checkbox" name="values" value="carbon_footprint"> Low Carbon Footprint</label>
+                    <label><input type="checkbox" name="values" value="water_usage"> Water Efficiency</label>
+                    <label><input type="checkbox" name="values" value="packaging"> Sustainable Packaging</label>
+                    <label><input type="checkbox" name="values" value="labor_practices"> Fair Labor Practices</label>
+                    <label><input type="checkbox" name="values" value="plastic_free"> Plastic-Free</label>
+                    <label><input type="checkbox" name="values" value="organic"> Organic</label>
+                    <label><input type="checkbox" name="values" value="fair_trade"> Fair Trade</label>
+                    <label><input type="checkbox" name="values" value="recycled"> Recycled Materials</label>
+                </div>
+            </section>
+
+            <section class="form-section">
+                <h2>Your budget</h2>
+                <select name="budget" class="budget-select">
+                    <option value="any">Any</option>
+                    <option value="under_25">Under $25</option>
+                    <option value="25_50">$25 – $50</option>
+                    <option value="50_100">$50 – $100</option>
+                    <option value="over_100">Over $100</option>
+                </select>
+            </section>
+
+            <section class="form-section">
+                <h2>Lifestyle extras</h2>
+                <div class="checkbox-group">
+                    <label><input type="checkbox" name="lifestyle" value="vegan"> Vegan</label>
+                    <label><input type="checkbox" name="lifestyle" value="minimalist"> Minimalist</label>
+                    <label><input type="checkbox" name="lifestyle" value="local"> Shop Local</label>
+                </div>
+            </section>
+
+            <button type="submit" class="btn-primary">🔍 Get Recommendations</button>
+        </form>
+
+        {% if recommendations %}
+        <section class="results">
+            <h2>Your Personalized Picks</h2>
+            <div class="results-grid">
+                {% for item in recommendations %}
+                <div class="card" data-product-id="{{ item.id }}">
+                    <div class="card-header">
+                        <span class="category-badge">{{ item.category }}</span>
+                        <span class="score">{{ item.score }}% match</span>
+                    </div>
+                    <h3>{{ item.name }}</h3>
+                    <p class="brand">by {{ item.brand }}</p>
+                    <p class="description">{{ item.description }}</p>
+                    <p class="impact">🌍 {{ item.impact }}</p>
+                    <p class="price">💲 {{ item.price_range }}</p>
+                    <p class="explanation">{{ item.explanation }}</p>
+                    <div class="feedback-buttons">
+                        <button class="btn-feedback thumbs-up" data-rating="like" title="I like this">👍</button>
+                        <button class="btn-feedback thumbs-down" data-rating="dislike" title="Not for me">👎</button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        <footer>
+            <p>EcoMatch – making sustainable shopping feel like discovery, not sacrifice.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Feedback handling
+        document.querySelectorAll('.btn-feedback').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                const card = this.closest('.card');
+                const productId = card.dataset.productId;
+                const rating = this.dataset.rating;
+                fetch('/feedback', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                    body: new URLSearchParams({product_id: productId, rating: rating})
+                }).then(response => {
+                    if (response.ok) {
+                        // Visual feedback
+                        this.classList.add('active');
+                        setTimeout(() => this.classList.remove('active'), 1000);
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
